@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Counter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366F1;
+            --primary-dark: #4F46E5;
+            --primary-light: #818CF8;
+            --secondary: #10B981;
+            --secondary-dark: #059669;
+            --danger: #EF4444;
+            --danger-dark: #DC2626;
+            --warning: #F59E0B;
+            --warning-dark: #D97706;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --white: #FFFFFF;
+            --gray: #6B7280;
+            --gray-light: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0F172A;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background Elements */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(99, 102, 241, 0.1) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(99, 102, 241, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 0;
+        }
+
+        /* Main Container */
+        .counter-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .counter-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            padding: 3rem 2.5rem;
+            box-shadow: var(--shadow-2xl);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .counter-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .counter-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .counter-subtitle {
+            font-size: 0.875rem;
+            color: var(--gray);
+            font-weight: 400;
+        }
+
+        /* Display Section */
+        .counter-display-section {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 1.5rem;
+            padding: 2.5rem 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .counter-display {
+            font-size: 4rem;
+            font-weight: 800;
+            color: var(--white);
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            line-height: 1;
+            letter-spacing: -0.05em;
+            transition: var(--transition);
+        }
+
+        .counter-value {
+            display: inline-block;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .counter-value.animate {
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* Display Background Effects */
+        .display-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .counter-display-section:hover .display-glow {
+            opacity: 1;
+        }
+
+        .display-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255,255,255,0.2) 0%, transparent 50%);
+        }
+
+        /* Controls Section */
+        .counter-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            padding: 1.25rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .control-btn:hover::before {
+            opacity: 1;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .control-btn i {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .control-btn:hover i {
+            transform: scale(1.1);
+        }
+
+        .control-btn span {
+            font-size: 0.875rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .btn-decrease {
+            color: #FCA5A5;
+        }
+
+        .btn-increase {
+            color: #86EFAC;
+        }
+
+        .btn-reset {
+            color: #FCD34D;
+        }
+
+        /* Responsive Design */
+
+        /* Large Desktop */
+        @media (min-width: 1400px) {
+            .counter-container {
+                max-width: 550px;
+                padding: 3.5rem 3rem;
+            }
+
+            .counter-title {
+                font-size: 2rem;
+            }
+
+            .counter-display {
+                font-size: 4.5rem;
+            }
+
+            .control-btn {
+                padding: 1.5rem 1.25rem;
+            }
+
+            .control-btn i {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* Desktop */
+        @media (min-width: 1200px) and (max-width: 1399px) {
+            .counter-container {
+                max-width: 520px;
+            }
+
+            .counter-display {
+                font-size: 4.2rem;
+            }
+        }
+
+        /* Tablet Landscape */
+        @media (min-width: 1024px) and (max-width: 1199px) {
+            .counter-container {
+                padding: 2.5rem 2rem;
+            }
+
+            .counter-display {
+                font-size: 3.8rem;
+            }
+        }
+
+        /* Tablet Portrait */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .counter-container {
+                padding: 2.5rem 2rem;
+            }
+
+            .counter-title {
+                font-size: 1.6rem;
+            }
+
+            .counter-display {
+                font-size: 3.5rem;
+                padding: 2rem 1.5rem;
+            }
+
+            .control-btn {
+                padding: 1.1rem 0.9rem;
+            }
+        }
+
+        /* Mobile */
+        @media (max-width: 767px) {
+            body {
+                padding: 0.75rem;
+            }
+
+            .counter-container {
+                padding: 2rem 1.5rem;
+                border-radius: 1.5rem;
+            }
+
+            .counter-title {
+                font-size: 1.5rem;
+            }
+
+            .counter-subtitle {
+                font-size: 0.8rem;
+            }
+
+            .counter-display {
+                font-size: 3rem;
+                padding: 1.75rem 1.25rem;
+            }
+
+            .control-btn {
+                padding: 1rem 0.75rem;
+                gap: 0.25rem;
+            }
+
+            .control-btn i {
+                font-size: 1.25rem;
+            }
+
+            .control-btn span {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Small Mobile */
+        @media (max-width: 480px) {
+            .counter-container {
+                padding: 1.75rem 1.25rem;
+                border-radius: 1.25rem;
+            }
+
+            .counter-title {
+                font-size: 1.375rem;
+            }
+
+            .counter-display {
+                font-size: 2.5rem;
+                padding: 1.5rem 1rem;
+            }
+
+            .control-btn {
+                padding: 0.875rem 0.625rem;
+            }
+
+            .control-btn i {
+                font-size: 1.125rem;
+            }
+
+            .control-btn span {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Extra Small Mobile */
+        @media (max-width: 360px) {
+            .counter-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .counter-title {
+                font-size: 1.25rem;
+            }
+
+            .counter-display {
+                font-size: 2.25rem;
+                padding: 1.25rem 0.875rem;
+            }
+
+            .control-btn {
+                padding: 0.75rem 0.5rem;
+            }
+
+            .control-btn i {
+                font-size: 1rem;
+            }
+
+            .control-btn span {
+                font-size: 0.65rem;
+            }
+        }
+
+        /* Landscape Orientation */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .counter-container {
+                padding: 1.75rem 1.5rem;
+            }
+
+            .counter-header {
+                margin-bottom: 1.75rem;
+            }
+
+            .counter-title {
+                font-size: 1.5rem;
+                margin-bottom: 0.25rem;
+            }
+
+            .counter-display {
+                font-size: 2.75rem;
+                padding: 1.5rem 1.25rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .control-btn {
+                padding: 0.875rem 0.75rem;
+            }
+        }
+
+        /* Touch Device Optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .control-btn:hover {
+                transform: none;
+            }
+
+            .control-btn:active {
+                transform: scale(0.95);
+            }
+        }
+
+        /* High Contrast Mode */
+        @media (prefers-contrast: high) {
+            .counter-container {
+                background: rgba(255, 255, 255, 0.9);
+                border: 2px solid var(--dark);
+            }
+
+            .counter-title {
+                color: var(--dark);
+            }
+
+            .counter-display {
+                color: var(--white);
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            }
+
+            .control-btn {
+                background: rgba(0, 0, 0, 0.1);
+                border: 2px solid var(--dark);
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="bg-grid"></div>
+
+    <div class="counter-wrapper">
+        <div class="counter-container">
+            <header class="counter-header">
+                <h1 class="counter-title">Modern Counter</h1>
+                <p class="counter-subtitle">Responsive design with smooth interactions</p>
+            </header>
+
+            <section class="counter-display-section">
+                <div class="display-glow"></div>
+                <div class="display-pattern"></div>
+                <div class="counter-display">
+                    <span class="counter-value" id="counterValue">0</span>
+                </div>
+            </section>
+
+            <section class="counter-controls">
+                <button class="control-btn btn-decrease" id="decreaseBtn">
+                    <i class="fas fa-minus"></i>
+                    <span>Decrease</span>
+                </button>
+                <button class="control-btn btn-reset" id="resetBtn">
+                    <i class="fas fa-redo"></i>
+                    <span>Reset</span>
+                </button>
+                <button class="control-btn btn-increase" id="increaseBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>Increase</span>
+                </button>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        // Counter functionality
+        let counterValue = 0;
+        const minValue = -100;
+        const maxValue = 100;
+        const step = 1;
+        
+        // DOM elements
+        const counterDisplay = document.getElementById('counterValue');
+        const decreaseBtn = document.getElementById('decreaseBtn');
+        const increaseBtn = document.getElementById('increaseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Update counter function
+        function updateCounter(change) {
+            const oldValue = counterValue;
+            const newValue = oldValue + (change * step);
+            
+            // Apply limits
+            if (newValue >= minValue && newValue <= maxValue) {
+                counterValue = newValue;
+                
+                // Update display with animation
+                counterDisplay.textContent = counterValue;
+                counterDisplay.classList.remove('animate');
+                void counterDisplay.offsetWidth; // Trigger reflow
+                counterDisplay.classList.add('animate');
+                
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    counterDisplay.classList.remove('animate');
+                }, 600);
+            }
+        }
+        
+        // Reset function
+        function resetCounter() {
+            if (counterValue !== 0) {
+                counterValue = 0;
+                
+                // Update display with animation
+                counterDisplay.textContent = counterValue;
+                counterDisplay.classList.remove('animate');
+                void counterDisplay.offsetWidth; // Trigger reflow
+                counterDisplay.classList.add('animate');
+                
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    counterDisplay.classList.remove('animate');
+                }, 600);
+            }
+        }
+        
+        // Button click events
+        decreaseBtn.addEventListener('click', function() {
+            updateCounter(-1);
+        });
+        
+        increaseBtn.addEventListener('click', function() {
+            updateCounter(1);
+        });
+        
+        resetBtn.addEventListener('click', function() {
+            resetCounter();
+        });
+        
+        // Keyboard support
+        document.addEventListener('keydown', function(e) {
+            switch(e.key) {
+                case 'ArrowUp':
+                case '+':
+                case '=':
+                    e.preventDefault();
+                    updateCounter(1);
+                    break;
+                case 'ArrowDown':
+                case '-':
+                case '_':
+                    e.preventDefault();
+                    updateCounter(-1);
+                    break;
+                case 'r':
+                case 'R':
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    resetCounter();
+                    break;
+            }
+        });
+        
+        // Touch support for mobile
+        let touchStartY = 0;
+        let touchEndY = 0;
+        
+        document.addEventListener('touchstart', function(e) {
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        
+        document.addEventListener('touchend', function(e) {
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, { passive: true });
+        
+        function handleSwipe() {
+            const swipeDistance = touchStartY - touchEndY;
+            if (Math.abs(swipeDistance) > 50) {
+                if (swipeDistance > 0) {
+                    // Swipe up - increase
+                    updateCounter(1);
+                } else {
+                    // Swipe down - decrease
+                    updateCounter(-1);
+                }
+            }
+        }
+        
+        // Mouse wheel support
+        let wheelTimeout;
+        document.addEventListener('wheel', function(e) {
+            clearTimeout(wheelTimeout);
+            wheelTimeout = setTimeout(function() {
+                if (e.deltaY < 0) {
+                    updateCounter(1);
+                } else {
+                    updateCounter(-1);
+                }
+            }, 50);
+        }, { passive: true });
+        
+        // Double tap to reset on mobile
+        let lastTap = 0;
+        document.addEventListener('touchend', function(e) {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTap;
+            if (tapLength < 500 && tapLength > 0) {
+                resetCounter();
+            }
+            lastTap = currentTime;
+        });
+        
+        // Initial animation
+        setTimeout(function() {
+            updateCounter(5);
+            setTimeout(function() {
+                updateCounter(-5);
+            }, 800);
+        }, 800);
+    </script>
+</body>
+</html>
